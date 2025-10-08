@@ -22,6 +22,9 @@ export default function HomeScreen() {
   const hasEducation = cvData.education.length > 0;
   const hasPhoto = !!cvData.personalInfo.profileImage;
 
+  const hasSkills = cvData.skills.length > 0;
+
+
   return (
     <ScrollView
       style={styles.container}
@@ -107,8 +110,8 @@ export default function HomeScreen() {
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>4. Habilidades</Text>
         <Text style={styles.status}>
-          {hasEducation
-            ? `✓ ${cvData.education.length} agregada(s)`
+          {hasSkills
+            ? `✓ ${cvData.skills.length} agregada(s)`
             : "Pendiente"}
         </Text>
         <TouchableOpacity

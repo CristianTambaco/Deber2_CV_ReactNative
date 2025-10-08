@@ -4,6 +4,12 @@ import React from "react";
 import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
 import { CVData } from "../types/cv.types";
 
+import { TouchableOpacity, Alert } from "react-native";
+import * as Sharing from "expo-sharing";
+import { generatePdf } from "../utils/pdfGenerator"; // ajustar la ruta si es necesario
+
+
+
 interface CVPreviewProps {
   cvData: CVData;
 }
@@ -11,8 +17,29 @@ interface CVPreviewProps {
 export const CVPreview = ({ cvData }: CVPreviewProps) => {
   const { personalInfo, experiences, education, skills } = cvData;
 
+
+
+  const handleExportCV = async () => {
+  try {
+    const pdfUri = await generatePdf(cvData);
+
+    if (!(await Sharing.isAvailableAsync())) {
+      Alert.alert("Error", "Compartir no está disponible en este dispositivo");
+      return;
+    }
+
+    await Sharing.shareAsync(pdfUri);
+  } catch (error) {
+    console.error("Error al exportar CV:", error);
+    Alert.alert("Error", "No se pudo generar el PDF.");
+  }
+  };
+
+
+
   return (
     <ScrollView style={styles.container}>
+      
       <View style={styles.content}>
         {/* Header con foto */}
         <View style={styles.header}>
@@ -104,14 +131,21 @@ export const CVPreview = ({ cvData }: CVPreviewProps) => {
 
 
 
-
+        <TouchableOpacity onPress={handleExportCV} style={styles.exportButton}>
+  <Text style={styles.exportButtonText}>📄 Exportar CV en PDF</Text>
+</TouchableOpacity>
 
 
 
       </View>
+
+        
+
     </ScrollView>
   );
 };
+
+
 
 const styles = StyleSheet.create({
   container: {
@@ -190,4 +224,22 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     marginTop: 4,
   },
+
+
+  exportButton: {
+  backgroundColor: "#3498db",
+  padding: 12,
+  borderRadius: 8,
+  marginTop: 20,
+  alignItems: "center",
+},
+exportButtonText: {
+  color: "#fff",
+  fontSize: 16,
+  fontWeight: "bold",
+},
+
+
+
+
 });
