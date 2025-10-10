@@ -132,7 +132,7 @@ export const CVPreview = ({ cvData }: CVPreviewProps) => {
 
 
         <TouchableOpacity onPress={handleExportCV} style={styles.exportButton}>
-  <Text style={styles.exportButtonText}>📄 Exportar CV en PDF</Text>
+  <Text style={styles.exportButtonText}>📄 Generar el PDF del CV y Compartirlo</Text>
 </TouchableOpacity>
 
 

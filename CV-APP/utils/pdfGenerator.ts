@@ -1,5 +1,4 @@
 import * as Print from "expo-print";
-
 import * as FileSystem from "expo-file-system/legacy";
 
 export const generateCVHtml = (cvData: any, base64Image?: string) => {
@@ -12,40 +11,62 @@ export const generateCVHtml = (cvData: any, base64Image?: string) => {
         <style>
           body { font-family: Arial, sans-serif; padding: 20px; }
           h1 { color: #2c3e50; }
-          h2 { color: #3498db; border-bottom: 1px solid #ccc; padding-bottom: 4px; }
+          h2 { color: #3498db; border-bottom: 1px solid #157bc0ff; padding-bottom: 4px; }
           p { margin: 4px 0; }
+
+          /* Contenedor para la imagen y los datos personales */
+          .personal-info-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+          }
+
+          /* Estilos para la imagen */
           .profile-image {
             width: 120px;
             height: 120px;
             border-radius: 60px;
             object-fit: cover;
-            margin-bottom: 20px;
+            margin-right: 20px; /* Espacio entre la imagen y los datos */
+          }
+
+          /* Estilos para los datos personales */
+          .personal-details {
+            flex: 1; /* Esto hace que el contenedor ocupe el espacio restante */
           }
         </style>
       </head>
       <body>
 
-      
+        <!-- Contenedor para la imagen y los datos -->
+        <div class="personal-info-container">
+          ${
+            base64Image
+              ? `<img class="profile-image" src="data:image/*;base64,${base64Image}" />`
+              : ""
+          }
+          <div class="personal-details">
+            <h1>${personalInfo.fullName}</h1>
+            <p>📧 Email: ${personalInfo.email}</p>
+            <p>📱 Teléfono: ${personalInfo.phone}</p>
+            <p>📍 Ubicación: ${personalInfo.location}</p>
+          </div>
+        </div>
+
         ${
-          base64Image
-            ? `<img class="profile-image" src="data:image/*;base64,${base64Image}" />`
+          personalInfo.summary
+            ? `
+            <h2>Resumen Profesional</h2>
+            <p>${personalInfo.summary}</p>
+            `
             : ""
         }
-        <h1>${personalInfo.fullName}</h1>
-        <p>Email: ${personalInfo.email}</p>
-        <p>Teléfono: ${personalInfo.phone}</p>
-        <p>Ubicación: ${personalInfo.location}</p>
 
-        ${personalInfo.summary ? `
-          <h2>Resumen Profesional</h2>
-          <p>${personalInfo.summary}</p>
-        ` : ""}
-
-        
-        <h2>Experiencia</h2>
+        <h2>Experiencia Laboral</h2>
         ${experiences.map(
           (exp: any) => `
-          <p><strong>${exp.position}</strong> en ${exp.company}</p>
+          <p><strong>${exp.position}</strong></p>
+          <p>${exp.company}</p>
           <p>${exp.startDate} - ${exp.endDate || "Actual"}</p>
           <p>${exp.description}</p>
         `
@@ -54,15 +75,18 @@ export const generateCVHtml = (cvData: any, base64Image?: string) => {
         <h2>Educación</h2>
         ${education.map(
           (edu: any) => `
-          <p><strong>${edu.degree}</strong> - ${edu.institution}</p>
-          <p>${edu.field} (${edu.graduationYear})</p>
+          <p><strong>${edu.degree}</strong></p>
+          <p>${edu.field}</p>
+          <p>${edu.institution}</p>
+          <p>${edu.graduationYear}</p>
         `
         ).join("")}
 
-        <h2>Habilidades</h2>
+        <h2>Habilidades Técnicas</h2>
         ${skills.map(
           (skill: any) => `
-          <p>${skill.name} - ${skill.level}</p>
+          <p><strong>${skill.name}</strong></p>
+          <p>Nivel: ${skill.level}</p>
         `
         ).join("")}
       </body>
