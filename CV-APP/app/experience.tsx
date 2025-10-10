@@ -10,6 +10,7 @@ import {
   TouchableOpacity,
 } from "react-native";
 import { useRouter } from "expo-router";
+import { useForm, Controller } from "react-hook-form"; // Importar useForm y Controller
 import { InputField } from "../components/InputField";
 import { NavigationButton } from "../components/NavigationButton";
 import { useCVContext } from "../context/CVContext";
@@ -19,42 +20,35 @@ export default function ExperienceScreen() {
   const router = useRouter();
   const { cvData, addExperience, deleteExperience } = useCVContext();
 
-  const [formData, setFormData] = useState<Omit<Experience, "id">>({
-    company: "",
-    position: "",
-    startDate: "",
-    endDate: "",
-    description: "",
+  // Inicializar react-hook-form
+  const { control, handleSubmit, formState: { errors }, reset } = useForm({
+    defaultValues: {
+      company: '',
+      position: '',
+      startDate: '',
+      endDate: '',
+      description: '',
+    },
   });
 
-  const handleAdd = () => {
-    if (!formData.company || !formData.position || !formData.startDate) {
-      Alert.alert(
-        "Error",
-        "Por favor completa al menos empresa, cargo y fecha de inicio"
-      );
-      return;
-    }
-
+  // Obtener el año actual
+  const currentYear = new Date().getFullYear();
+  
+  // Función para manejar la adición de experiencia
+  const onSubmit = (data: Omit<Experience, "id">) => {
     const newExperience: Experience = {
       id: Date.now().toString(),
-      ...formData,
+      ...data,
     };
 
     addExperience(newExperience);
-
-    // Limpiar formulario
-    setFormData({
-      company: "",
-      position: "",
-      startDate: "",
-      endDate: "",
-      description: "",
-    });
-
     Alert.alert("Éxito", "Experiencia agregada correctamente");
+
+    // Limpiar formulario después de agregar experiencia
+    reset();
   };
 
+  // Función para manejar la eliminación de experiencia
   const handleDelete = (id: string) => {
     Alert.alert("Confirmar", "¿Estás seguro de eliminar esta experiencia?", [
       { text: "Cancelar", style: "cancel" },
@@ -71,48 +65,151 @@ export default function ExperienceScreen() {
       <View style={styles.content}>
         <Text style={styles.sectionTitle}>Agregar Nueva Experiencia</Text>
 
-        <InputField
-          label="Empresa *"
-          placeholder="Nombre de la empresa"
-          value={formData.company}
-          onChangeText={(text) => setFormData({ ...formData, company: text })}
+        {/* Empresa */}
+        <Controller
+          name="company"
+          control={control}
+
+          rules={{
+            required: "La empresa es obligatoria",
+            pattern: {
+              value: /^[A-Za-zÀ-ÿ\s]+$/,  // Solo letras y espacios
+              message: "El campo solo puede contener letras y espacios",
+            },
+          }}
+
+          render={({ field: { value, onChange } }) => (
+            <InputField
+              label="Empresa *"
+              placeholder="Nombre de la empresa"
+              value={value}
+              onChangeText={onChange}
+              error={errors.company?.message}  // Mostrar mensaje de error
+            />
+          )}
         />
 
-        <InputField
-          label="Cargo *"
-          placeholder="Tu posición"
-          value={formData.position}
-          onChangeText={(text) => setFormData({ ...formData, position: text })}
+        {/* Cargo */}
+        <Controller
+          name="position"
+          control={control}
+
+          rules={{
+            required: "El cargo es obligatorio",
+            pattern: {
+              value: /^[A-Za-zÀ-ÿ\s]+$/,  // Solo letras y espacios
+              message: "El campo solo puede contener letras y espacios",
+            },
+          }}
+
+          render={({ field: { value, onChange } }) => (
+            <InputField
+              label="Cargo *"
+              placeholder="Tu posición"
+              value={value}
+              onChangeText={onChange}
+              error={errors.position?.message}  // Mostrar mensaje de error
+            />
+          )}
         />
 
-        <InputField
-          label="Fecha de Inicio *"
-          placeholder="Ej: Enero 2020"
-          value={formData.startDate}
-          onChangeText={(text) => setFormData({ ...formData, startDate: text })}
+        {/* Fecha de inicio */}
+        <Controller
+          name="startDate"
+          control={control}
+
+          rules={{
+            required: "La fecha de inicio es obligatoria",
+            pattern: {
+              value: /^\w+\s\d{4}$/,  // Ejemplo: "Enero 2020"
+              message: "El formato de fecha no es válido (Ej: Enero 2020)",
+            },
+            validate: (value) => {
+              // Verificar si el año es mayor que el año actual
+              const year = parseInt(value.split(' ')[1], 10);
+              if (year > currentYear) {
+                return `El año no puede ser mayor al año actual (${currentYear})`;
+              }
+              return true;
+            },
+          }}
+
+          render={({ field: { value, onChange } }) => (
+            <InputField
+              label="Fecha de Inicio *"
+              placeholder="Ej: Enero 2020"
+              value={value}
+              onChangeText={onChange}
+              error={errors.startDate?.message}  // Mostrar mensaje de error
+            />
+          )}
         />
 
-        <InputField
-          label="Fecha de Fin"
-          placeholder="Ej: Diciembre 2023 o 'Actual'"
-          value={formData.endDate}
-          onChangeText={(text) => setFormData({ ...formData, endDate: text })}
+        {/* Fecha de fin */}
+        <Controller
+          name="endDate"
+          control={control}
+
+          rules={{
+            
+            pattern: {
+              value: /^\w+\s\d{4}$/,  // Ejemplo: "Diciembre 2023"
+              message: "El formato de fecha no es válido (Ej: Diciembre 2023)",
+            },
+            validate: (value) => {
+              // Verificar si el año es mayor que el año actual
+              const year = parseInt(value.split(' ')[1], 10);
+              if (year > currentYear) {
+                return `El año no puede ser mayor al año actual (${currentYear})`;
+              }
+              return true;
+            },
+          }}
+
+
+          render={({ field: { value, onChange } }) => (
+            <InputField
+              label="Fecha de Fin"
+              placeholder="Ej: Diciembre 2023"
+              value={value}
+              onChangeText={onChange}
+              error={errors.endDate?.message}  // Mostrar mensaje de error
+            />
+          )}
         />
 
-        <InputField
-          label="Descripción"
-          placeholder="Describe tus responsabilidades y logros..."
-          value={formData.description}
-          onChangeText={(text) =>
-            setFormData({ ...formData, description: text })
-          }
-          multiline
-          numberOfLines={4}
-          style={{ height: 100, textAlignVertical: "top" }}
+        {/* Descripción */}
+        <Controller
+          name="description"
+          control={control}
+
+          rules={{
+            
+            pattern: {
+              value: /^[A-Za-zÀ-ÿ\s]+$/,  // Solo letras y espacios
+              message: "El campo solo puede contener letras y espacios",
+            },
+          }}
+
+          render={({ field: { value, onChange } }) => (
+            <InputField
+              label="Descripción"
+              placeholder="Describe tus responsabilidades y logros..."
+              value={value}
+              onChangeText={onChange}
+              multiline
+              numberOfLines={4}
+              style={{ height: 100, textAlignVertical: "top" }}
+
+              error={errors.description?.message}  // Mostrar mensaje de error
+            />
+          )}
         />
 
-        <NavigationButton title="Agregar Experiencia" onPress={handleAdd} />
+        {/* Botón Agregar */}
+        <NavigationButton title="Agregar Experiencia" onPress={handleSubmit(onSubmit)} />
 
+        {/* Lista de experiencias agregadas */}
         {cvData.experiences.length > 0 && (
           <>
             <Text style={styles.listTitle}>Experiencias Agregadas</Text>
@@ -136,6 +233,7 @@ export default function ExperienceScreen() {
           </>
         )}
 
+        {/* Botón Volver */}
         <NavigationButton
           title="Volver"
           onPress={() => router.back()}
