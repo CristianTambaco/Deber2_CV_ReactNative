@@ -1,7 +1,6 @@
-
 // app/skills.tsx
 
-import React, { useState } from "react";
+import React from "react";
 import {
   View,
   Text,
@@ -14,35 +13,50 @@ import { useRouter } from "expo-router";
 import { InputField } from "../components/InputField";
 import { NavigationButton } from "../components/NavigationButton";
 import { useCVContext } from "../context/CVContext";
-
 import { Skill, SkillLevel } from "../types/cv.types";
 
+import { useForm, Controller } from "react-hook-form";
+
+
+
 const skillLevels: SkillLevel[] = ['Básico', 'Intermedio', 'Avanzado', 'Experto'];
+
+// Define los tipos del formulario
+type FormValues = {
+  name: string;
+  level: SkillLevel;
+};
 
 export default function SkillsScreen() {
   const router = useRouter();
   const { cvData, addSkill, deleteSkill } = useCVContext();
 
-  const [skillName, setSkillName] = useState('');
-  const [skillLevel, setSkillLevel] = useState<SkillLevel>('Básico');
+  // Inicializa React Hook Form
+  const {
+    control,
+    handleSubmit,
+    setValue,
+    watch,
+    reset,
+    formState: { errors },
+  } = useForm<FormValues>({
+    defaultValues: {
+      name: '',
+      level: 'Básico',
+    },
+  });
 
-  const handleAdd = () => {
-    if (!skillName.trim()) {
-      Alert.alert("Error", "Por favor ingresa el nombre de la habilidad");
-      return;
-    }
+  const selectedLevel = watch('level');
 
+  const onSubmit = (data: FormValues) => {
     const newSkill: Skill = {
       id: Date.now().toString(),
-      name: skillName.trim(),
-      level: skillLevel,
+      name: data.name.trim(),
+      level: data.level,
     };
 
     addSkill(newSkill);
-
-    // Limpiar formulario
-    setSkillName('');
-    setSkillLevel('Básico');
+    reset(); // limpia el formulario
 
     Alert.alert("Éxito", "Habilidad agregada correctamente");
   };
@@ -63,12 +77,34 @@ export default function SkillsScreen() {
       <View style={styles.content}>
         <Text style={styles.sectionTitle}>Agregar Nueva Habilidad</Text>
 
-        <InputField
-          label="Nombre de la habilidad *"
-          placeholder="Ej: JavaScript, Figma, React"
-          value={skillName}
-          onChangeText={(text) => setSkillName(text)}
+        {/* Conecta los campos del formulario con Controller */}
+        <Controller
+          control={control}
+          name="name"
+
+          rules={{ 
+            required: "El nombre es obligatorio",
+            pattern: {
+              value: /^[A-Za-zÀ-ÿ\s]+$/,  // Solo letras y espacios
+              message: "El campo solo puede contener letras y espacios",
+            }, 
+          
+          }}
+
+          render={({ field: { onChange, value } }) => (
+            <InputField
+              label="Nombre de la habilidad *"
+              placeholder="Ej: JavaScript, Figma, React"
+              value={value}
+              onChangeText={onChange}
+            />
+          )}
         />
+        {errors.name && (
+          <Text style={{ color: 'red', marginBottom: 8 }}>
+            {errors.name.message}
+          </Text>
+        )}
 
         <Text style={styles.label}>Nivel</Text>
         <View style={styles.selectContainer}>
@@ -77,14 +113,14 @@ export default function SkillsScreen() {
               key={level}
               style={[
                 styles.levelButton,
-                skillLevel === level && styles.selectedLevelButton,
+                selectedLevel === level && styles.selectedLevelButton,
               ]}
-              onPress={() => setSkillLevel(level)}
+              onPress={() => setValue("level", level)}
             >
               <Text
                 style={[
                   styles.levelButtonText,
-                  skillLevel === level && styles.selectedLevelButtonText,
+                  selectedLevel === level && styles.selectedLevelButtonText,
                 ]}
               >
                 {level}
@@ -93,7 +129,7 @@ export default function SkillsScreen() {
           ))}
         </View>
 
-        <NavigationButton title="Agregar Habilidad" onPress={handleAdd} />
+        <NavigationButton title="Agregar Habilidad" onPress={handleSubmit(onSubmit)} />
 
         {cvData.skills.length > 0 && (
           <>
@@ -125,6 +161,7 @@ export default function SkillsScreen() {
     </ScrollView>
   );
 }
+
 
 const styles = StyleSheet.create({
   container: {

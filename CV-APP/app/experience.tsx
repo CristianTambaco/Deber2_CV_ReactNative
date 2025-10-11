@@ -10,11 +10,13 @@ import {
   TouchableOpacity,
 } from "react-native";
 import { useRouter } from "expo-router";
-import { useForm, Controller } from "react-hook-form"; // Importar useForm y Controller
 import { InputField } from "../components/InputField";
 import { NavigationButton } from "../components/NavigationButton";
 import { useCVContext } from "../context/CVContext";
 import { Experience } from "../types/cv.types";
+
+import { useForm, Controller } from "react-hook-form"; // Importar useForm y Controller
+
 
 export default function ExperienceScreen() {
   const router = useRouter();

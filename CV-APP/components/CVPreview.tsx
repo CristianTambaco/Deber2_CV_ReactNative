@@ -3,10 +3,10 @@
 import React from "react";
 import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
 import { CVData } from "../types/cv.types";
-
 import { TouchableOpacity, Alert } from "react-native";
-import * as Sharing from "expo-sharing";
 import { generatePdf } from "../utils/pdfGenerator"; // ajustar la ruta si es necesario
+
+import * as Sharing from "expo-sharing";
 
 
 
@@ -16,8 +16,6 @@ interface CVPreviewProps {
 
 export const CVPreview = ({ cvData }: CVPreviewProps) => {
   const { personalInfo, experiences, education, skills } = cvData;
-
-
 
   const handleExportCV = async () => {
   try {
@@ -125,20 +123,12 @@ export const CVPreview = ({ cvData }: CVPreviewProps) => {
         )}
 
 
-
-
-
-
-
-
         <TouchableOpacity onPress={handleExportCV} style={styles.exportButton}>
   <Text style={styles.exportButtonText}>📄 Generar el PDF del CV y Compartirlo</Text>
 </TouchableOpacity>
 
 
-
       </View>
-
         
 
     </ScrollView>
@@ -238,7 +228,6 @@ exportButtonText: {
   fontSize: 16,
   fontWeight: "bold",
 },
-
 
 
 

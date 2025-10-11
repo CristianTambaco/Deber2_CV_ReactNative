@@ -3,11 +3,13 @@
 import React, { useEffect } from "react";
 import { View, StyleSheet, ScrollView, Alert } from "react-native";
 import { useRouter } from "expo-router";
-import { useForm, Controller } from "react-hook-form";  // Importamos useForm y Controller
 import { InputField } from "../components/InputField";
 import { NavigationButton } from "../components/NavigationButton";
 import { useCVContext } from "../context/CVContext";
 import { PersonalInfo } from "../types/cv.types";
+
+import { useForm, Controller } from "react-hook-form";  // Importamos useForm y Controller
+
 
 export default function PersonalInfoScreen() {
   const router = useRouter();

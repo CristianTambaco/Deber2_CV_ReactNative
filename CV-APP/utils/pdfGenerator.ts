@@ -1,5 +1,7 @@
-import * as Print from "expo-print";
 import * as FileSystem from "expo-file-system/legacy";
+
+import * as Print from "expo-print";
+
 
 export const generateCVHtml = (cvData: any, base64Image?: string) => {
   const { personalInfo, education, experiences, skills } = cvData;
